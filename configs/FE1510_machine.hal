@@ -1,0 +1,237 @@
+loadrt [KINS]KINEMATICS
+loadrt [EMCMOT]EMCMOT servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=3
+loadusr -W lcec_conf ethercat-conf.xml
+loadrt lcec
+
+loadrt hostmot2
+loadrt hm2_pci config=" num_encoders=12 num_pwmgens=0 num_stepgens=0 sserial_port_0=000000" 
+setp   hm2_5i25.0.watchdog.timeout_ns 10000000
+
+loadusr -W hal_manualtoolchange
+loadrt cia402 count=3
+loadrt mult2 count=3
+loadrt near
+loadrt dbounce
+
+
+loadrt conv_float_s32 count=1
+loadrt conv_s32_float count=7
+loadrt conv_float_u32 count=1
+
+addf mult2.0 		          servo-thread 
+addf mult2.1 		          servo-thread 
+addf mult2.2 		          servo-thread 
+addf dbounce.0 		          servo-thread 
+addf near.0 				  servo-thread
+addf conv-float-s32.0         servo-thread
+addf conv-float-u32.0         servo-thread
+addf conv-s32-float.5      	  servo-thread
+addf conv-s32-float.6      	  servo-thread
+
+addf motion-command-handler   servo-thread
+addf motion-controller        servo-thread
+
+addf lcec.read-all            servo-thread
+addf lcec.write-all           servo-thread
+
+addf cia402.0.read-all        servo-thread
+addf cia402.1.read-all        servo-thread
+addf cia402.2.read-all        servo-thread
+
+
+addf cia402.0.write-all       servo-thread
+addf cia402.1.write-all       servo-thread
+addf cia402.2.write-all       servo-thread
+
+addf hm2_5i25.0.read          servo-thread
+addf hm2_5i25.0.write         servo-thread
+
+
+#Load mux2 for controlword
+loadrt mux2 names=mux2.spindle-enable
+addf    mux2.spindle-enable        servo-thread
+
+#mux2 section
+#Spindle OFF
+setp mux2.spindle-enable.in0 10
+#Spindle ON
+setp mux2.spindle-enable.in1 15
+
+#networking pins for start / stop
+
+net pdnt.spindle.is-on => mux2.spindle-enable.sel
+net spindel-conv conv-float-u32.0.in mux2.spindle-enable.out
+net spindle-ctrl-cmd conv-float-u32.0.out => lcec.0.3G3AX-MX2-ECT.srv-cia-controlword
+net pdnt.spindle.is-on <=  spindle.0.on  => mux2.spindle-enable.sel
+
+#networking pins for speed
+
+net spindlespeed spindle.0.speed-out conv-float-s32.0.in  
+net speed_out conv-float-s32.0.out lcec.0.3G3AX-MX2-ECT.srv-target-vl
+ 
+# ---Setup spindle at speed signals---
+
+#sets spindle-at-speed true
+
+setp iocontrol.0.emc-enable-in 1
+
+
+#*******************
+#  Manual tool change
+#*******************
+
+net tool-prep-loop iocontrol.0.tool-prepare => iocontrol.0.tool-prepared
+net tool-change-req iocontrol.0.tool-change => hal_manualtoolchange.change
+net tool-change-confirm hal_manualtoolchange.changed => iocontrol.0.tool-changed
+
+
+
+net x-home-sw      <=      lcec.0.input.din-0
+
+net y-home-sw      <=      lcec.0.input.din-1
+
+net z-home-sw      <=      lcec.0.input.din-2
+
+#*******************
+#  Spindle
+#*******************
+
+
+# Left out for now for testing motion control
+
+
+
+#*******************
+#  AXIS X
+#*******************
+
+setp cia402.0.csp-mode 1
+setp cia402.0.pos-scale -838861
+
+# joint signals for motion
+net x-pos-cmd     joint.0.motor-pos-cmd => cia402.0.pos-cmd
+net x-pos-fb      joint.0.motor-pos-fb <= cia402.0.pos-fb
+net x-enable      joint.0.amp-enable-out => cia402.0.enable
+net x-amp-fault   joint.0.amp-fault-in   <= cia402.0.drv-fault
+
+# ethercat to cia402 driver
+net x-statusword      lcec.0.x-axis.cia-statusword  => cia402.0.statusword
+net x-opmode-display  lcec.0.x-axis.opmode-display  => cia402.0.opmode-display
+net x-drv-act-pos     lcec.0.x-axis.actual-position => cia402.0.drv-actual-position
+
+# cia402 driver to ethercat
+net x-controlword         cia402.0.controlword         => lcec.0.x-axis.cia-controlword
+net x-modes-of-operation  cia402.0.opmode              => lcec.0.x-axis.opmode
+net x-drv-target-pos      cia402.0.drv-target-position => lcec.0.x-axis.target-position
+
+# homing
+#net x-home-request joint.0.request-custom-homing => cia402.0.home
+#net x-homing joint.0.is-custom-homing <= cia402.0.stat-homing
+#net x-homed joint.0.custom-homing-finished <= cia402.0.stat-homed
+
+net x-home-sw     =>  joint.0.home-sw-in
+
+
+
+#*******************
+#  AXIS Y
+#*******************
+
+setp cia402.1.csp-mode 1
+setp cia402.1.pos-scale 1579032
+
+# joint signals for motion
+net y-pos-cmd     joint.1.motor-pos-cmd => cia402.1.pos-cmd
+net y-pos-fb      joint.1.motor-pos-fb <= cia402.1.pos-fb
+net y-enable      joint.1.amp-enable-out => cia402.1.enable
+net y-amp-fault   joint.1.amp-fault-in   <= cia402.1.drv-fault
+
+# ethercat to cia402 driver
+net y-statusword      lcec.0.y-axis.cia-statusword  => cia402.1.statusword
+net y-opmode-display  lcec.0.y-axis.opmode-display  => cia402.1.opmode-display
+net y-drv-act-pos     lcec.0.y-axis.actual-position => cia402.1.drv-actual-position
+
+# cia402 driver to ethercat
+net y-controlword         cia402.1.controlword         => lcec.0.y-axis.cia-controlword
+net y-modes-of-operation  cia402.1.opmode              => lcec.0.y-axis.opmode
+net y-drv-target-pos      cia402.1.drv-target-position => lcec.0.y-axis.target-position
+
+# homing
+#net y-home-request joint.1.request-custom-homing => cia402.1.home
+#net y-homing joint.1.is-custom-homing <= cia402.1.stat-homing 
+#net y-homed joint.1.custom-homing-finished <= cia402.1.stat-homed
+
+net y-home-sw     =>  joint.1.home-sw-in
+
+#*******************
+#  AXIS Z
+#*******************
+
+setp cia402.2.csp-mode 1
+setp cia402.2.pos-scale -1677722
+
+# joint signals for motion
+net z-pos-cmd     joint.2.motor-pos-cmd => cia402.2.pos-cmd
+net z-pos-fb      joint.2.motor-pos-fb <= cia402.2.pos-fb
+net z-enable      joint.2.amp-enable-out => cia402.2.enable
+net z-amp-fault   joint.2.amp-fault-in   <= cia402.2.drv-fault
+
+# ethercat to cia402 driver
+net z-statusword      lcec.0.z-axis.cia-statusword  => cia402.2.statusword
+net z-opmode-display  lcec.0.z-axis.opmode-display  => cia402.2.opmode-display
+net z-drv-act-pos     lcec.0.z-axis.actual-position => cia402.2.drv-actual-position
+
+# cia402 driver to ethercat
+net z-controlword         cia402.2.controlword         => lcec.0.z-axis.cia-controlword
+net z-modes-of-operation  cia402.2.opmode              => lcec.0.z-axis.opmode
+net z-drv-target-pos      cia402.2.drv-target-position => lcec.0.z-axis.target-position
+
+# homing
+#net z-home-request joint.2.request-custom-homing => cia402.2.home
+#net z-homing joint.2.is-custom-homing <= cia402.2.stat-homing
+#net z-homed joint.2.custom-homing-finished <= cia402.2.stat-homed
+
+net z-home-sw     =>  joint.2.home-sw-in
+
+
+
+#******************************
+# connect miscellaneous signals
+#******************************
+
+#  ---HALUI signals---
+
+net axis-select-x  halui.axis.x.select
+net jog-x-pos      halui.axis.x.plus
+net jog-x-neg      halui.axis.x.minus
+net jog-x-analog   halui.axis.x.analog
+net x-is-homed     halui.joint.0.is-homed
+net jog-selected-pos      halui.axis.selected.plus
+net jog-selected-neg      halui.axis.selected.minus
+net spindle-manual-cw     halui.spindle.0.forward
+net spindle-manual-ccw    halui.spindle.0.reverse
+net spindle-manual-stop   halui.spindle.0.stop
+net machine-is-on         halui.machine.is-on
+net jog-speed             halui.axis.jog-speed
+net MDI-mode              halui.mode.is-mdi
+
+#  ---coolant signals---
+
+net coolant-mist      <=  iocontrol.0.coolant-mist
+net coolant-flood     <=  iocontrol.0.coolant-flood
+
+#  ---probe signal---
+
+net probe-in     =>  motion.probe-input
+
+#  ---motion control signals---
+
+net in-position               <=  motion.in-position
+net machine-is-enabled        <=  motion.motion-enabled
+
+#  ---digital in / out signals---
+
+#  ---estop signals---
+
+net estop-out     <=  iocontrol.0.user-enable-out
+net estop-out     =>  iocontrol.0.emc-enable-in

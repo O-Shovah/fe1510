@@ -1,0 +1,78 @@
+# Halshow settings
+# This file is generated automatically.
+wm geometry . 1127x475+105+200
+placeFrames 0.22152466367713006
+set ::ratio 0.22152466367713006
+set ::old_w_leftf 160
+set ::watchlist {
+    pin+joint.1.homed
+    pin+joint.1.homing
+    pin+motion.motion-type
+    pin+motion.jog-inhibit
+    pin+motion.motion-enabled
+    pin+motion.on-soft-limit
+    pin+motion.homing-inhibit
+    pin+motion.is-all-homed
+    pin+motion.in-position
+    pin+joint.2.homing
+    pin+joint.0.homing
+    sig+x-home-sw
+    sig+x-is-homed
+    sig+x-modes-of-operation
+    sig+x-opmode-display
+    sig+x-pos-cmd
+    sig+x-pos-fb
+    pin+cia402.0.drv-actual-position
+    pin+cia402.0.drv-actual-velocity
+    pin+cia402.0.drv-target-position
+    pin+cia402.0.drv-target-velocity
+    pin+cia402.0.enable
+    pin+cia402.0.home
+    pin+cia402.0.pos-fb
+    pin+cia402.0.stat-homed
+    pin+cia402.0.stat-homing
+    pin+cia402.1.drv-actual-position
+    pin+cia402.1.pos-fb
+    pin+halui.axis.x.pos-feedback
+    pin+halui.axis.x.pos-commanded
+    pin+halui.estop.activate
+    pin+halui.estop.is-activated
+    pin+halui.estop.reset
+    pin+joint.0.home-state
+    pin+joint.0.home-sw-in
+    pin+motion.probe-input
+    param+cia402.0.pos-scale
+    param+cia402.0.velo-scale
+    sig+x-enable
+    pin+hm2_5i25.0.sserial.port-0.fault-count
+    pin+hm2_5i25.0.sserial.port-0.port_state
+    pin+hm2_5i25.0.sserial.port-0.port_state2
+    pin+hm2_5i25.0.sserial.port-0.port_state3
+    pin+hm2_5i25.0.sserial.port-0.run
+    pin+hm2_5i25.0.watchdog.has_bit
+    pin+lcec.0.3G3AX-MX2-ECT.srv-vl-minimum
+    pin+lcec.0.3G3AX-MX2-ECT.srv-vl-maximum
+    pin+lcec.0.3G3AX-MX2-ECT.srv-vl-demand
+    pin+lcec.0.3G3AX-MX2-ECT.srv-target-vl
+    pin+lcec.0.3G3AX-MX2-ECT.srv-supports-mode-vl
+    pin+lcec.0.3G3AX-MX2-ECT.srv-supports-mode-tq
+    pin+lcec.0.3G3AX-MX2-ECT.srv-opmode-display
+    pin+lcec.0.3G3AX-MX2-ECT.srv-opmode
+    pin+lcec.0.3G3AX-MX2-ECT.srv-error-code
+    pin+lcec.0.3G3AX-MX2-ECT.srv-cia-statusword
+    pin+lcec.0.3G3AX-MX2-ECT.srv-cia-controlword
+    pin+lcec.0.3G3AX-MX2-ECT.srv-actual-vl
+    pin+lcec.0.3G3AX-MX2-ECT.slave-state-safeop
+    pin+lcec.0.3G3AX-MX2-ECT.slave-state-preop
+    pin+lcec.0.3G3AX-MX2-ECT.slave-state-op
+    pin+lcec.0.3G3AX-MX2-ECT.slave-state-init
+    pin+lcec.0.3G3AX-MX2-ECT.slave-oper
+    pin+lcec.0.3G3AX-MX2-ECT.slave-online
+}
+set ::workmode watchhal
+set ::watchInterval 100
+set ::col1_width 100
+set ::ffmts 
+set ::ifmts 
+set ::alwaysOnTop 0
+set ::autoSaveWatchlist 1
